@@ -12,14 +12,14 @@ propio en cookie · MercadoPago · Vercel Blob.
 
 ---
 
-## 📸 ESTADO AL 07/10/2026
+## 📸 ESTADO AL 24/12/2026
 
 *(Esta sección se reescribe completa en cada actualización.)*
 
 **Hecho y funcionando**
-- **Producción** corre `inakat-oijpapwp4-izalith` (07/10/2026, `main` en `79c5207`), desplegado por CLI: Vercel
-  **no** despliega desde GitHub en este proyecto.
-  - Lo que entró en ese despliegue:
+- **Producción** corre `inakat-5z4iicnmx-izalith` (24/12/2026, `main` en `af25bee`), desplegado por CLI: Vercel
+  **no** despliega desde GitHub en este proyecto. Trae `next` 15.5.31 y `sharp` 0.35.6.
+  - Lo que entró en el despliegue anterior (07/10, `79c5207`):
     - Tests y archivo de contrato del puente con Worky2.
     - Apellidos bien separados en las postulaciones sin perfil.
     - El candidato con sesión vuelve a poder postularse.
@@ -29,7 +29,8 @@ propio en cookie · MercadoPago · Vercel Blob.
 - **CI de GitHub en verde** con `79c5207`: llevaba rojo desde el 23/09. La suite local da 2077 tests (134 suites).
 - **El puente con Worky2 está activo.** Las tablas existen desde el 10/08 y hay 1 API key y 1 webhook. Worky2 ya pagina
   y acepta candidatos sin apellido: subido a su `main` el 07/10.
-- **Rollback:** `vercel rollback inakat-4bhp379j9-izalith` (antes de esta tanda) o
+- **Rollback:** `vercel rollback inakat-oijpapwp4-izalith` (antes del 24/12; vuelve a la versión con el aviso
+  crítico), `inakat-4bhp379j9-izalith` (antes del 07/10) o
   `inakat-28tg0ux2w-izalith` (antes de todo).
 - Documentación: `docs/AUDITORIA-2026-09.md`, `docs/DISENO.md` y `docs/WORKY2_INTEGRATION.md`.
 
@@ -60,6 +61,26 @@ propio en cookie · MercadoPago · Vercel Blob.
 **Siguiente paso**
 - **Memo da de alta en Vercel `MERCADOPAGO_WEBHOOK_SECRET`, `SMTP_USER` y `SMTP_PASS`** y se
   redespliega por CLI (`vercel deploy --prod`): hoy es lo único que rompe algo en producción.
+
+---
+
+## 24/12/2026 — En producción el arreglo del aviso crítico de Next.js (Image Optimization)
+
+**Qué cambió**
+- PR #18 (`75aac12`): `next` 15.5.25 → 15.5.31, `sharp` 0.35.4 → 0.35.6 y `zod` a 4.6.7. Sólo dependencias.
+- Desplegado con `vercel deploy --prod`. En vivo: públicas 200, `/admin` 307, login vacío 400, `/api/jobs` 200,
+  integración sin key 401 y el optimizador de imágenes 200.
+
+**Por qué**
+- GHSA-2464-fhr4-w9xw: ejecución remota de código con un SVG, por `sharp` anterior a 0.35.5. El PR #14 de dependabot se
+  queda en 15.5.27 y no lo cierra.
+- Quedan 5 avisos altos y 4 moderados en `npm audit --omit=dev`; los altos piden Next 16 o Prisma 7.
+
+**CI**
+- El trabajo obligatorio (tsc, lint, tests, build) pasa. Dos que no bloquean siguen rojos, como en octubre:
+  - Migraciones: el esquema no espera el índice `DiscountCode_userId_key`, que las migraciones sí crean.
+  - e2e: ahora falla porque Playwright no soporta el `ubuntu26.04` del runner. Hay que fijar la versión del runner o
+    subir Playwright.
 
 ---
 
